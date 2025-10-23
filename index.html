@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adjektiv-Deklination Brettspiel</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #e0f7fa, #bbdefb);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+        
+        h1 {
+            color: #ff6b6b;
+            text-align: center;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            font-size: 2.5rem;
+        }
+        
+        .subtitle {
+            color: #5d6d7e;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+        }
+        
+        .game-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 1000px;
+        }
+        
+        .board-container {
+            display: flex;
+            justify-content: center;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+        
+        .board {
+            position: relative;
+            width: 720px;
+            height: 480px;
+            background-color: #a8e6cf;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            grid-template-rows: repeat(5, 1fr);
+            gap: 5px;
+            padding: 10px;
+        }
+        
+        .field {
+            background-color: #ffd3b6;
+            border: 2px solid #ffaaa5;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            color: #555;
+            transition: all 0.3s;
+            cursor: pointer;
+            font-size: 1.2rem;
+            position: relative;
+        }
+        
+        .field:hover {
+            transform: scale(1.05);
+            background-color: #ffaaa5;
+        }
+        
+        .field.active {
+            background-color: #ff8e8e;
+            box-shadow: 0 0 15px #ff6b6b;
+        }
+        
+        .field-number {
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            font-size: 0.8rem;
+            color: #666;
+        }
+        
+        .start-field {
+            background-color: #a8e6cf;
+            border: 3px dashed #ff6b6b;
+            font-weight: bold;
+            color: #ff6b6b;
+        }
+        
+        .player {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            z-index: 10;
+            transition: all 0.5s ease-in-out;
+            border: 2px solid white;
+            box-shadow: 0 0 5px rgba(0,0,0,0.3);
+        }
+        
+        .player-1 { background-color: #ff6b6b; }
+        .player-2 { background-color: #4ecdc4; }
+        .player-3 { background-color: #ffe66d; }
+        .player-4 { background-color: #9b5de5; }
+        
+        .controls {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            background-color: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .dice-container {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .dice {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+            border-radius: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2rem;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: transform 0.3s;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+        
+        .dice:hover {
+            transform: scale(1.05);
+        }
+        
+        .dice.rolling {
+            animation: roll 0.5s ease-in-out;
+        }
+        
+        @keyframes roll {
+            0% { transform: rotate(0deg); }
+            25% { transform: rotate(90deg); }
+            50% { transform: rotate(180deg); }
+            75% { transform: rotate(270deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        button {
+            background: linear-gradient(135deg, #4ecdc4, #44a08d);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+        
+        .current-player {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #5d6d7e;
+            text-align: center;
+        }
+        
+        .scoreboard {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            max-width: 800px;
+            background-color: white;
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .player-score {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px;
+            border-radius: 10px;
+            width: 22%;
+            transition: all 0.3s;
+        }
+        
+        .player-score.active {
+            background-color: #ffd3b6;
+            box-shadow: 0 0 10px rgba(255, 107, 107, 0.3);
+            transform: scale(1.05);
+        }
+        
+        .player-color {
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            margin-bottom: 8px;
+            border: 2px solid white;
+            box-shadow: 0 0 5px rgba(0,0,0,0.2);
+        }
+        
+        .player-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+            font-size: 1.1rem;
+        }
+        
+        .score {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #ff6b6b;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+        
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+        
+        .question {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            line-height: 1.5;
+            color: #5d6d7e;
+        }
+        
+        .hint {
+            font-size: 0.9rem;
+            color: #888;
+            margin-bottom: 15px;
+            font-style: italic;
+        }
+        
+        .input-field {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #a8e6cf;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .submit-btn {
+            background: linear-gradient(135deg, #ff6b6b, #ff8e8e);
+            width: 100%;
+            padding: 12px;
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+        
+        .next-btn {
+            background: linear-gradient(135deg, #4ecdc4, #44a08d);
+            width: 100%;
+            padding: 12px;
+            font-size: 1.1rem;
+            display: none;
+        }
+        
+        .result {
+            text-align: center;
+            font-size: 1.2rem;
+            margin-top: 15px;
+            font-weight: bold;
+            padding: 10px;
+            border-radius: 10px;
+        }
+        
+        .correct {
+            color: #4ecdc4;
+            background-color: rgba(78, 205, 196, 0.1);
+        }
+        
+        .incorrect {
+            color: #ff6b6b;
+            background-color: rgba(255, 107, 107, 0.1);
+        }
+        
+        .game-info {
+            margin-top: 20px;
+            text-align: center;
+            color: #5d6d7e;
+            max-width: 800px;
+            background-color: white;
+            padding: 15px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>Adjektiv-Deklination Brettspiel</h1>
+        <div class="subtitle">Bewege deine Spielfigur, beantworte Fragen und sammle Punkte!</div>
+        
+        <div class="board-container">
+            <div class="board" id="board">
+                <!-- Spielbrett wird mit JavaScript generiert -->
+            </div>
+        </div>
+        
+        <div class="controls">
+            <div class="dice-container">
+                <div class="dice" id="dice">?</div>
+                <button id="roll-btn">Würfeln</button>
+            </div>
+            <div class="current-player">Aktueller Spieler: <span id="player-name">Spieler 1</span></div>
+        </div>
+        
+        <div class="scoreboard" id="scoreboard">
+            <!-- Spielstände werden mit JavaScript generiert -->
+        </div>
+        
+        <div class="game-info">
+            <p><strong>Spielanleitung:</strong> Würfle und bewege deine Spielfigur. Beantworte die Fragen zur Adjektiv-Deklination richtig, um Punkte zu sammeln. Bei falschen Antworten gibt es Minuspunkte.</p>
+        </div>
+    </div>
+    
+    <div class="modal" id="question-modal">
+        <div class="modal-content">
+            <div class="question" id="question-text"></div>
+            <div class="hint" id="question-hint"></div>
+            <input type="text" class="input-field" id="answer-input" placeholder="Geben Sie die korrekte Form ein">
+            <button class="submit-btn" id="submit-answer">Antwort überprüfen</button>
+            <button class="next-btn" id="next-btn">Weiter</button>
+            <div class="result" id="result"></div>
+        </div>
+    </div>
+
+    <script>
+        // Spielzustand
+        const gameState = {
+            currentPlayer: 0,
+            players: [
+                { id: 0, name: "Spieler 1", position: 0, score: 0, color: "#ff6b6b" },
+                { id: 1, name: "Spieler 2", position: 0, score: 0, color: "#4ecdc4" },
+                { id: 2, name: "Spieler 3", position: 0, score: 0, color: "#ffe66d" },
+                { id: 3, name: "Spieler 4", position: 0, score: 0, color: "#9b5de5" }
+            ],
+            diceValue: 0,
+            gameStarted: false
+        };
+
+        // Fragen zur Adjektiv-Deklination
+        const questions = [
+            { 
+                question: "Der ___ (alt) Mann geht spazieren.", 
+                answer: "alte",
+                hint: "Nominativ, maskulin, bestimmter Artikel"
+            },
+            { 
+                question: "Ich sehe einen ___ (groß) Baum.", 
+                answer: "großen",
+                hint: "Akkusativ, maskulin, unbestimmter Artikel"
+            },
+            { 
+                question: "Das ist ein ___ (interessant) Buch.", 
+                answer: "interessantes",
+                hint: "Nominativ, neutral, unbestimmter Artikel"
+            },
+            { 
+                question: "Sie trägt eine ___ (schön) Bluse.", 
+                answer: "schöne",
+                hint: "Akkusativ, feminin, unbestimmter Artikel"
+            },
+            { 
+                question: "Wir besuchen ___ (gut) Freunde.", 
+                answer: "gute",
+                hint: "Akkusativ, Plural, ohne Artikel"
+            },
+            { 
+                question: "Er gibt dem ___ (klein) Kind ein Spielzeug.", 
+                answer: "kleinen",
+                hint: "Dativ, neutral, bestimmter Artikel"
+            },
+            { 
+                question: "Das Haus ___ (reich) Leute steht am See.", 
+                answer: "reicher",
+                hint: "Genitiv, Plural, ohne Artikel"
+            },
+            { 
+                question: "Ich habe mit einem ___ (sympathisch) Mann gesprochen.", 
+                answer: "sympathischen",
+                hint: "Dativ, maskulin, unbestimmter Artikel"
+            },
+            { 
+                question: "Sie liest ein ___ (spannend) Buch.", 
+                answer: "spannendes",
+                hint: "Akkusativ, neutral, unbestimmter Artikel"
+            },
+            { 
+                question: "Das ist die Tasche ___ (jung) Frau.", 
+                answer: "jungen",
+                hint: "Genitiv, feminin, bestimmter Artikel"
+            },
+            { 
+                question: "Er kauft ___ (rot) Äpfel.", 
+                answer: "rote",
+                hint: "Akkusativ, Plural, ohne Artikel"
+            },
+            { 
+                question: "Wir treffen uns bei ___ (alt) Freund.", 
+                answer: "altem",
+                hint: "Dativ, maskulin, ohne Artikel"
+            },
+            { 
+                question: "Das Auto ___ (neu) Nachbarin ist kaputt.", 
+                answer: "neuen",
+                hint: "Genitiv, feminin, bestimmter Artikel"
+            },
+            { 
+                question: "Sie hat ___ (lang) Haare.", 
+                answer: "lange",
+                hint: "Akkusativ, Plural, ohne Artikel"
+            },
+            { 
+                question: "Ich sehe den ___ (hoch) Berg.", 
+                answer: "hohen",
+                hint: "Akkusativ, maskulin, bestimmter Artikel"
+            }
+        ];
+
+        // DOM-Elemente
+        const boardElement = document.getElementById('board');
+        const diceElement = document.getElementById('dice');
+        const rollButton = document.getElementById('roll-btn');
+        const playerNameElement = document.getElementById('player-name');
+        const scoreboardElement = document.getElementById('scoreboard');
+        const questionModal = document.getElementById('question-modal');
+        const questionTextElement = document.getElementById('question-text');
+        const questionHintElement = document.getElementById('question-hint');
+        const answerInputElement = document.getElementById('answer-input');
+        const submitAnswerButton = document.getElementById('submit-answer');
+        const nextButton = document.getElementById('next-btn');
+        const resultElement = document.getElementById('result');
+
+        // Spielbrett initialisieren
+        function initializeBoard() {
+            // Spielfelder in Schlangenform erstellen
+            for (let i = 0; i < 30; i++) {
+                const field = document.createElement('div');
+                field.className = i === 0 ? 'field start-field' : 'field';
+                field.id = `field-${i}`;
+                
+                // Feldnummer anzeigen (Startfeld als "Start" kennzeichnen)
+                const fieldNumber = document.createElement('div');
+                fieldNumber.className = 'field-number';
+                fieldNumber.textContent = i === 0 ? 'Start' : i;
+                field.appendChild(fieldNumber);
+                
+                // Klick-Event für Fragen (nicht für Startfeld)
+                if (i > 0) {
+                    field.addEventListener('click', () => {
+                        if (gameState.gameStarted) {
+                            showQuestion(i);
+                        }
+                    });
+                }
+                
+                boardElement.appendChild(field);
+            }
+            
+            // Spieler-Figuren erstellen
+            gameState.players.forEach(player => {
+                const playerElement = document.createElement('div');
+                playerElement.className = `player player-${player.id + 1}`;
+                playerElement.id = `player-${player.id}`;
+                boardElement.appendChild(playerElement);
+                updatePlayerPosition(player.id);
+            });
+        }
+
+        // Spieler-Position aktualisieren
+        function updatePlayerPosition(playerId) {
+            const player = gameState.players[playerId];
+            const playerElement = document.getElementById(`player-${playerId}`);
+            const fieldElement = document.getElementById(`field-${player.position}`);
+            
+            if (fieldElement) {
+                const fieldRect = fieldElement.getBoundingClientRect();
+                const boardRect = boardElement.getBoundingClientRect();
+                
+                // Position innerhalb des Feldes basierend auf Spieler-ID
+                const offsetX = (playerId % 2) * 25 + 15;
+                const offsetY = Math.floor(playerId / 2) * 25 + 15;
+                
+                playerElement.style.left = `${fieldRect.left - boardRect.left + offsetX}px`;
+                playerElement.style.top = `${fieldRect.top - boardRect.top + offsetY}px`;
+            }
+        }
+
+        // Spielstand-Anzeige initialisieren
+        function initializeScoreboard() {
+            scoreboardElement.innerHTML = '';
+            
+            gameState.players.forEach(player => {
+                const playerScoreElement = document.createElement('div');
+                playerScoreElement.className = `player-score ${player.id === gameState.currentPlayer ? 'active' : ''}`;
+                
+                playerScoreElement.innerHTML = `
+                    <div class="player-color" style="background-color: ${player.color}"></div>
+                    <div class="player-name">${player.name}</div>
+                    <div class="score">${player.score}</div>
+                `;
+                
+                scoreboardElement.appendChild(playerScoreElement);
+            });
+        }
+
+        // Würfeln
+        function rollDice() {
+            if (!gameState.gameStarted) {
+                gameState.gameStarted = true;
+            }
+            
+            // Würfel-Animation
+            diceElement.classList.add('rolling');
+            diceElement.textContent = '?';
+            
+            // Würfelwert nach Animation setzen
+            setTimeout(() => {
+                gameState.diceValue = Math.floor(Math.random() * 6) + 1;
+                diceElement.textContent = gameState.diceValue;
+                diceElement.classList.remove('rolling');
+                
+                // Spieler bewegen
+                moveCurrentPlayer();
+            }, 500);
+        }
+
+        // Aktuellen Spieler bewegen
+        function moveCurrentPlayer() {
+            const currentPlayer = gameState.players[gameState.currentPlayer];
+            const newPosition = Math.min(currentPlayer.position + gameState.diceValue, 29);
+            
+            currentPlayer.position = newPosition;
+            updatePlayerPosition(gameState.currentPlayer);
+            
+            // Frage für das Feld anzeigen (nicht für Startfeld)
+            if (newPosition > 0) {
+                setTimeout(() => {
+                    showQuestion(newPosition);
+                }, 1000);
+            } else {
+                // Wenn auf Startfeld gelandet, direkt zum nächsten Spieler
+                setTimeout(() => {
+                    nextPlayer();
+                }, 1000);
+            }
+        }
+
+        // Frage anzeigen
+        function showQuestion(fieldIndex) {
+            // Zufällige Frage auswählen
+            const randomQuestion = questions[Math.floor(Math.random() * questions.length)];
+            
+            questionTextElement.textContent = randomQuestion.question;
+            questionHintElement.textContent = `Tipp: ${randomQuestion.hint}`;
+            answerInputElement.value = '';
+            resultElement.textContent = '';
+            resultElement.className = 'result';
+            
+            // Buttons zurücksetzen
+            submitAnswerButton.style.display = 'block';
+            nextButton.style.display = 'none';
+            answerInputElement.disabled = false;
+            
+            questionModal.style.display = 'flex';
+            answerInputElement.focus();
+            
+            // Antwort überprüfen
+            submitAnswerButton.onclick = () => checkAnswer(randomQuestion.answer, fieldIndex);
+            
+            // Auch mit Enter-Taste antworten
+            answerInputElement.onkeypress = (e) => {
+                if (e.key === 'Enter') {
+                    checkAnswer(randomQuestion.answer, fieldIndex);
+                }
+            };
+            
+            // Weiter-Button Event
+            nextButton.onclick = () => {
+                questionModal.style.display = 'none';
+                nextPlayer();
+            };
+        }
+
+        // Antwort überprüfen
+        function checkAnswer(correctAnswer, fieldIndex) {
+            const userAnswer = answerInputElement.value.trim();
+            const currentPlayer = gameState.players[gameState.currentPlayer];
+            
+            // Eingabefeld deaktivieren
+            answerInputElement.disabled = true;
+            
+            if (userAnswer.toLowerCase() === correctAnswer.toLowerCase()) {
+                // Richtige Antwort
+                resultElement.textContent = 'Richtig! +1 Punkt';
+                resultElement.className = 'result correct';
+                currentPlayer.score += 1;
+            } else {
+                // Falsche Antwort
+                resultElement.textContent = `Falsch! Richtige Antwort: ${correctAnswer} (-1 Punkt)`;
+                resultElement.className = 'result incorrect';
+                currentPlayer.score -= 1;
+            }
+            
+            // Spielstand aktualisieren
+            initializeScoreboard();
+            
+            // Antwort-Button ausblenden und Weiter-Button anzeigen
+            submitAnswerButton.style.display = 'none';
+            nextButton.style.display = 'block';
+        }
+
+        // Zum nächsten Spieler wechseln
+        function nextPlayer() {
+            gameState.currentPlayer = (gameState.currentPlayer + 1) % gameState.players.length;
+            playerNameElement.textContent = gameState.players[gameState.currentPlayer].name;
+            initializeScoreboard();
+        }
+
+        // Event-Listener
+        rollButton.addEventListener('click', rollDice);
+
+        // Spiel initialisieren
+        initializeBoard();
+        initializeScoreboard();
+    </script>
+</body>
+</html>
